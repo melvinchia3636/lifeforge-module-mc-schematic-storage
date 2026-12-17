@@ -1,8 +1,4 @@
-import {
-  randomBytes,
-  scryptSync,
-  timingSafeEqual
-} from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { count, desc, eq, ilike } from 'drizzle-orm'
 import { createSelectSchema } from 'drizzle-orm/zod'
 import type { Readable } from 'node:stream'
@@ -13,6 +9,12 @@ import { summarizeMaterials } from '../../lib/materials'
 import { blocksToSvg } from '../../lib/render'
 import forge from '../forge'
 import { schematicEntries } from '../schema.drizzle'
+import { SHARE_CHECKLIST_EVENT } from '../../lib/share'
+import { createShareAuthenticator } from '../utils/shareChannel'
+import {
+  hashSharePassword,
+  verifySharePassword
+} from '../utils/shareAuth'
 
 const schematicDto = createSelectSchema(schematicEntries).omit({
   share_token: true,
@@ -37,30 +39,6 @@ function toCheckedMaterials(value: unknown): string[] {
   }
 
   return value.filter((item): item is string => typeof item === 'string')
-}
-
-function hashSharePassword(password: string): string {
-  const salt = randomBytes(16)
-  const hash = scryptSync(password, salt, 32)
-
-  return `${salt.toString('base64url')}:${hash.toString('base64url')}`
-}
-
-function verifySharePassword(password: string, stored: string): boolean {
-  const [saltPart, hashPart] = stored.split(':')
-
-  if (!saltPart || !hashPart) {
-    return false
-  }
-
-  try {
-    const expected = Buffer.from(hashPart, 'base64url')
-    const actual = scryptSync(password, Buffer.from(saltPart, 'base64url'), expected.length)
-
-    return expected.length === actual.length && timingSafeEqual(expected, actual)
-  } catch {
-    return false
-  }
 }
 
 function renderPreview(
@@ -346,7 +324,7 @@ export const setCheckedMaterial = forge
       OK: schematicDto
     }
   })
-  .callback(async ({ db, existing, query: { id }, body, response }) => {
+  .callback(async ({ db, socket, existing, query: { id }, body, response }) => {
     const entry = existing.one(schematicEntries, id)
     const checked = new Set(entry.checked_materials)
 
@@ -364,6 +342,13 @@ export const setCheckedMaterial = forge
 
     if (!updated) {
       return response.badRequest('Failed to update the checklist')
+    }
+
+    if (updated.share_token) {
+      socket.shared.registerChannel(createShareAuthenticator(db))
+      socket.shared.emit(updated.share_token, SHARE_CHECKLIST_EVENT, {
+        checkedMaterials: toCheckedMaterials(updated.checked_materials)
+      })
     }
 
     return response.ok(updated)
@@ -406,7 +391,7 @@ export const createShare = forge
       })
     }
   })
-  .callback(async ({ db, existing, query: { id }, body, response }) => {
+  .callback(async ({ db, socket, existing, query: { id }, body, response }) => {
     const entry = existing.one(schematicEntries, id)
     const token = randomBytes(24).toString('base64url')
 
@@ -485,7 +470,7 @@ export const accessShared = forge
     }
   })
   .callback(
-    async ({ db, body, core: { storage }, response }) => {
+    async ({ db, socket, body, core: { storage }, response }) => {
       const [entry] = await db
         .select()
         .from(schematicEntries)
@@ -502,6 +487,8 @@ export const accessShared = forge
       ) {
         return response.unauthorized()
       }
+
+      socket.shared.registerChannel(createShareAuthenticator(db))
 
       const file = await storage.get(entry.file)
 
@@ -550,7 +537,7 @@ export const syncShared = forge
       })
     }
   })
-  .callback(async ({ db, body, response }) => {
+  .callback(async ({ db, socket, body, response }) => {
     const [entry] = await db
       .select()
       .from(schematicEntries)
@@ -567,6 +554,8 @@ export const syncShared = forge
     ) {
       return response.unauthorized()
     }
+
+    socket.shared.registerChannel(createShareAuthenticator(db))
 
     return response.ok({
       checkedMaterials: toCheckedMaterials(entry.checked_materials)
@@ -592,7 +581,7 @@ export const toggleSharedMaterial = forge
       })
     }
   })
-  .callback(async ({ db, body, core: { storage }, response }) => {
+  .callback(async ({ db, socket, body, core: { storage }, response }) => {
     const [entry] = await db
       .select()
       .from(schematicEntries)
@@ -609,6 +598,8 @@ export const toggleSharedMaterial = forge
     ) {
       return response.unauthorized()
     }
+
+    socket.shared.registerChannel(createShareAuthenticator(db))
 
     let materialIds = materialIdsCache.get(entry.file)
 
@@ -662,9 +653,13 @@ export const toggleSharedMaterial = forge
       return response.badRequest('Failed to update the checklist')
     }
 
-    return response.ok({
-      checkedMaterials: toCheckedMaterials(updated.checked_materials)
+    const checkedMaterials = toCheckedMaterials(updated.checked_materials)
+
+    socket.shared.emit(body.token, SHARE_CHECKLIST_EVENT, {
+      checkedMaterials
     })
+
+    return response.ok({ checkedMaterials })
   })
 
 export const remove = forge

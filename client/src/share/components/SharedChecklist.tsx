@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { io } from 'socket.io-client'
 
 import { useModuleTranslation } from '@lifeforge/localization'
 import { Flex, Icon, Text } from '@lifeforge/ui'
@@ -9,9 +10,17 @@ import { APIError, type InferOutput } from '@lifeforge/api'
 
 import { forgeAPI } from '@/manifest'
 
+import {
+  SHARE_CHECKLIST_EVENT,
+  SHARE_SOCKET_CHANNEL,
+  SHARE_SOCKET_NAMESPACE
+} from '../../../../lib/share'
+
 type SharedChecklistData = InferOutput<
   typeof forgeAPI.schematics.accessShared
 >
+
+const API_HOST = (import.meta.env.VITE_API_HOST ?? '').replace(/\/$/, '')
 
 export function SharedChecklist({
   token,
@@ -35,6 +44,39 @@ export function SharedChecklist({
   useEffect(() => {
     pendingRef.current = pendingMaterial !== null
   }, [pendingMaterial])
+
+  useEffect(() => {
+    const socket = io(
+      `${API_HOST || window.location.origin}${SHARE_SOCKET_NAMESPACE}`,
+      {
+        auth: { channel: SHARE_SOCKET_CHANNEL, token, password },
+        transports: ['websocket', 'polling']
+      }
+    )
+
+    const handleChecklistUpdate = (payload: {
+      checkedMaterials?: unknown
+    }) => {
+      if (!Array.isArray(payload.checkedMaterials)) {
+        return
+      }
+
+      setCheckedMaterials(
+        new Set(
+          payload.checkedMaterials.filter(
+            (material): material is string => typeof material === 'string'
+          )
+        )
+      )
+    }
+
+    socket.on(SHARE_CHECKLIST_EVENT, handleChecklistUpdate)
+
+    return () => {
+      socket.off(SHARE_CHECKLIST_EVENT, handleChecklistUpdate)
+      socket.disconnect()
+    }
+  }, [password, token])
 
   useEffect(() => {
     const interval = window.setInterval(() => {
