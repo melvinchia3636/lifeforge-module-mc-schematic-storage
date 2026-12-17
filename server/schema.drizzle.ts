@@ -23,6 +23,8 @@ export const schematicEntries = pgTable('schematics', {
     .$type<string[]>()
     .notNull()
     .default([]),
+  share_token: text('share_token').unique(),
+  share_password_hash: text('share_password_hash'),
   file_size: integer('file_size').notNull().default(0),
   created: timestamp('created', { mode: 'date' }).defaultNow().notNull()
 })

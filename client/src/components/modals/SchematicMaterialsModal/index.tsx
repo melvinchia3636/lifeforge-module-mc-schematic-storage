@@ -2,8 +2,15 @@ import type { SchematicEntry } from '@'
 import { useQuery } from '@tanstack/react-query'
 
 import { useModuleTranslation } from '@lifeforge/localization'
-import { Box, ModalHeader, WithQuery } from '@lifeforge/ui'
+import {
+  Box,
+  Button,
+  ModalHeader,
+  WithQuery,
+  useModalStore
+} from '@lifeforge/ui'
 
+import { ShareSchematicModal } from '@/components/modals/ShareSchematicModal'
 import { forgeAPI } from '@/manifest'
 import { summarizeMaterials } from '@/utils/materials'
 import { parseSchematicBuffer } from '@/utils/schematicPreview'
@@ -20,6 +27,7 @@ export function SchematicMaterialsModal({
   onClose: () => void
 }) {
   const { t } = useModuleTranslation()
+  const { open } = useModalStore()
 
   const { checkedMaterials, pendingMaterial, toggleMaterial } =
     useMaterialChecklist(entry)
@@ -64,6 +72,18 @@ export function SchematicMaterialsModal({
           </>
         }
         title="modals.materials"
+        trailing={
+          <Button
+            icon="tabler:share"
+            variant="plain"
+            p="sm"
+            onClick={() => {
+              open(ShareSchematicModal, { entry })
+            }}
+          >
+            share
+          </Button>
+        }
         onClose={onClose}
       />
       <WithQuery query={materialsQuery}>

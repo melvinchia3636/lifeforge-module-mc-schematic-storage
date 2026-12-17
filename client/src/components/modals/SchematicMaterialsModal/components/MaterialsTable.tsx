@@ -23,6 +23,8 @@ import type { MaterialCount } from '@/utils/materials'
 import { getMaterialName } from '@/utils/mcAssets'
 import { summarizeRawMaterials } from '@/utils/recipes'
 
+import * as styles from './MaterialsTable.css'
+
 export function MaterialsTable({
   checkedMaterials,
   materials,
@@ -72,7 +74,8 @@ export function MaterialsTable({
             <TableHeaderCell
               nowrap
               align="center"
-              style={{ paddingLeft: '0.25em', paddingRight: 0, width: '1px' }}
+              className={styles.chevronCell}
+              width="1px"
             />
             <TableHeaderCell align="left">
               {t('materials.material')}
@@ -99,11 +102,8 @@ export function MaterialsTable({
                   <TableCell
                     nowrap
                     align="center"
-                    style={{
-                      paddingLeft: '0.5em',
-                      paddingRight: 0,
-                      width: '1px'
-                    }}
+                    className={styles.chevronCell}
+                    width="1px"
                   >
                     {rawMaterials.length > 0 && (
                       <Button
@@ -127,7 +127,7 @@ export function MaterialsTable({
                       <MaterialIcon id={material.id} />
                       <Text
                         truncate
-                        color={isChecked ? 'muted' : 'inherit'}
+                        color={isChecked ? 'muted' : undefined}
                         decoration={isChecked ? 'line-through' : 'none'}
                       >
                         {getMaterialName(material.id)}
@@ -137,7 +137,7 @@ export function MaterialsTable({
                   <TableCell nowrap align="right">
                     <Flex align="center" gap="sm" justify="end">
                       <Text
-                        color={isChecked ? 'muted' : 'inherit'}
+                        color={isChecked ? 'muted' : undefined}
                         decoration={isChecked ? 'line-through' : 'none'}
                         weight="medium"
                       >
@@ -167,11 +167,7 @@ export function MaterialsTable({
                 {isExpanded && (
                   <TableRow>
                     <TableCell colSpan={4}>
-                      <Flex
-                        direction="column"
-                        gap="sm"
-                        style={{ paddingLeft: '4.5em' }}
-                      >
+                      <Flex direction="column" gap="sm" pl="3xl">
                         {rawMaterials.map(rawMaterial => (
                           <Flex
                             key={rawMaterial.id}

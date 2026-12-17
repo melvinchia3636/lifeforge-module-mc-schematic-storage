@@ -9,7 +9,8 @@
     "edit": "Edit",
     "materials": "Materials",
     "view": "View",
-    "downloadRender": "Download Render"
+    "downloadRender": "Download Render",
+    "share": "Share"
   },
   "inputs": {
     "name": "Name",
@@ -20,7 +21,8 @@
     "upload": "Upload Schematic",
     "modify": "Modify Schematic",
     "materials": "Schematic Materials",
-    "viewer": "Schematic Viewer"
+    "viewer": "Schematic Viewer",
+    "share": "Share Material List"
   },
   "items": {
     "schematic": "schematic"
@@ -79,5 +81,34 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "webglError": "3D viewing is not supported in this browser."
+  },
+  "share": {
+    "created": "Share link created",
+    "revoked": "Share link revoked",
+    "failed": "Failed to update the share link",
+    "description": "Set a password, then create a link. Anyone with the link must enter the password to view or update the checklist.",
+    "password": "Password",
+    "passwordPlaceholder": "Set a password",
+    "activeDescription": "Share this link with others. They'll need the password to open it.",
+    "linkLabel": "Share link",
+    "passwordNote": "Revoke the link to remove access, or create a new one to change the password.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "create": "Create share link",
+    "revoke": "Revoke link"
+  },
+  "publicShare": {
+    "title": "Shared Material List",
+    "passwordDescription": "Enter the password to view and update this checklist.",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "unlock": "Unlock",
+    "wrongPassword": "Incorrect password",
+    "failed": "Failed to load the shared list",
+    "toggleFailed": "Failed to update the checklist. Please try again.",
+    "unavailable": {
+      "title": "Link unavailable",
+      "description": "This share link is invalid or has been revoked."
+    }
   }
 }

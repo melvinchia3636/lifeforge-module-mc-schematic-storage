@@ -1,3 +1,8 @@
+import {
+  randomBytes,
+  scryptSync,
+  timingSafeEqual
+} from 'node:crypto'
 import { count, desc, eq, ilike } from 'drizzle-orm'
 import { createSelectSchema } from 'drizzle-orm/zod'
 import type { Readable } from 'node:stream'
@@ -9,7 +14,12 @@ import { blocksToSvg } from '../../lib/render'
 import forge from '../forge'
 import { schematicEntries } from '../schema.drizzle'
 
-const schematicDto = createSelectSchema(schematicEntries)
+const schematicDto = createSelectSchema(schematicEntries).omit({
+  share_token: true,
+  share_password_hash: true
+})
+
+const materialIdsCache = new Map<string, Set<string>>()
 
 async function streamToBuffer(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = []
@@ -19,6 +29,38 @@ async function streamToBuffer(stream: Readable): Promise<Buffer> {
   }
 
   return Buffer.concat(chunks)
+}
+
+function toCheckedMaterials(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  return value.filter((item): item is string => typeof item === 'string')
+}
+
+function hashSharePassword(password: string): string {
+  const salt = randomBytes(16)
+  const hash = scryptSync(password, salt, 32)
+
+  return `${salt.toString('base64url')}:${hash.toString('base64url')}`
+}
+
+function verifySharePassword(password: string, stored: string): boolean {
+  const [saltPart, hashPart] = stored.split(':')
+
+  if (!saltPart || !hashPart) {
+    return false
+  }
+
+  try {
+    const expected = Buffer.from(hashPart, 'base64url')
+    const actual = scryptSync(password, Buffer.from(saltPart, 'base64url'), expected.length)
+
+    return expected.length === actual.length && timingSafeEqual(expected, actual)
+  } catch {
+    return false
+  }
 }
 
 function renderPreview(
@@ -325,6 +367,304 @@ export const setCheckedMaterial = forge
     }
 
     return response.ok(updated)
+  })
+
+export const getShare = forge
+  .query({
+    description: 'Get the share link token for a schematic',
+    input: {
+      query: z.object({
+        id: forge.existsIn(z.string(), schematicEntries, { select: true })
+      })
+    },
+    output: {
+      OK: z.object({
+        token: z.string().nullable()
+      })
+    }
+  })
+  .callback(async ({ existing, query: { id }, response }) => {
+    const entry = existing.one(schematicEntries, id)
+
+    return response.ok({ token: entry.share_token ?? null })
+  })
+
+export const createShare = forge
+  .mutation({
+    description: 'Create or replace a password-protected share link',
+    input: {
+      query: z.object({
+        id: forge.existsIn(z.string(), schematicEntries, { select: true })
+      }),
+      body: z.object({
+        password: z.string().refine(value => value.trim().length > 0)
+      })
+    },
+    output: {
+      OK: z.object({
+        token: z.string()
+      })
+    }
+  })
+  .callback(async ({ db, existing, query: { id }, body, response }) => {
+    const entry = existing.one(schematicEntries, id)
+    const token = randomBytes(24).toString('base64url')
+
+    const [updated] = await db
+      .update(schematicEntries)
+      .set({
+        share_token: token,
+        share_password_hash: hashSharePassword(body.password)
+      })
+      .where(eq(schematicEntries.id, entry.id))
+      .returning()
+
+    if (!updated) {
+      return response.badRequest('Failed to create the share link')
+    }
+
+    return response.ok({ token })
+  })
+
+export const revokeShare = forge
+  .mutation({
+    description: 'Revoke the share link for a schematic',
+    input: {
+      query: z.object({
+        id: forge.existsIn(z.string(), schematicEntries, { select: true })
+      }),
+      body: z.object({})
+    },
+    output: {
+      OK: z.object({
+        token: z.string().nullable()
+      })
+    }
+  })
+  .callback(async ({ db, existing, query: { id }, response }) => {
+    const entry = existing.one(schematicEntries, id)
+
+    const [updated] = await db
+      .update(schematicEntries)
+      .set({
+        share_token: null,
+        share_password_hash: null
+      })
+      .where(eq(schematicEntries.id, entry.id))
+      .returning()
+
+    if (!updated) {
+      return response.badRequest('Failed to revoke the share link')
+    }
+
+    return response.ok({ token: null })
+  })
+
+export const accessShared = forge
+  .mutation({
+    description: 'Unlock a shared schematic checklist with its password',
+    noAuth: true,
+    encrypted: false,
+    input: {
+      body: z.object({
+        token: z.string().min(1),
+        password: z.string().min(1)
+      })
+    },
+    output: {
+      OK: z.object({
+        name: z.string(),
+        materials: z.array(
+          z.object({
+            id: z.string(),
+            count: z.number()
+          })
+        ),
+        checkedMaterials: z.array(z.string())
+      })
+    }
+  })
+  .callback(
+    async ({ db, body, core: { storage }, response }) => {
+      const [entry] = await db
+        .select()
+        .from(schematicEntries)
+        .where(eq(schematicEntries.share_token, body.token))
+        .limit(1)
+
+      if (!entry) {
+        return response.notFound()
+      }
+
+      if (
+        !entry.share_password_hash ||
+        !verifySharePassword(body.password, entry.share_password_hash)
+      ) {
+        return response.unauthorized()
+      }
+
+      const file = await storage.get(entry.file)
+
+      if (!file) {
+        return response.badRequest('Stored schematic file not found')
+      }
+
+      let materials
+
+      try {
+        const raw = await streamToBuffer(file.stream)
+        const buffer = raw.buffer.slice(
+          raw.byteOffset,
+          raw.byteOffset + raw.byteLength
+        ) as ArrayBuffer
+
+        materials = summarizeMaterials(await parseSchematic(buffer))
+      } catch (error) {
+        console.error('Failed to generate shared materials:', error)
+
+        return response.badRequest('Could not read the schematic file')
+      }
+
+      return response.ok({
+        name: entry.name,
+        materials,
+        checkedMaterials: toCheckedMaterials(entry.checked_materials)
+      })
+    }
+  )
+
+export const syncShared = forge
+  .mutation({
+    description: 'Fetch the current checklist state of a shared schematic',
+    noAuth: true,
+    encrypted: false,
+    input: {
+      body: z.object({
+        token: z.string().min(1),
+        password: z.string().min(1)
+      })
+    },
+    output: {
+      OK: z.object({
+        checkedMaterials: z.array(z.string())
+      })
+    }
+  })
+  .callback(async ({ db, body, response }) => {
+    const [entry] = await db
+      .select()
+      .from(schematicEntries)
+      .where(eq(schematicEntries.share_token, body.token))
+      .limit(1)
+
+    if (!entry) {
+      return response.notFound()
+    }
+
+    if (
+      !entry.share_password_hash ||
+      !verifySharePassword(body.password, entry.share_password_hash)
+    ) {
+      return response.unauthorized()
+    }
+
+    return response.ok({
+      checkedMaterials: toCheckedMaterials(entry.checked_materials)
+    })
+  })
+
+export const toggleSharedMaterial = forge
+  .mutation({
+    description: 'Toggle a material in a shared schematic checklist',
+    noAuth: true,
+    encrypted: false,
+    input: {
+      body: z.object({
+        token: z.string().min(1),
+        password: z.string().min(1),
+        material: z.string().trim().min(1),
+        checked: z.boolean()
+      })
+    },
+    output: {
+      OK: z.object({
+        checkedMaterials: z.array(z.string())
+      })
+    }
+  })
+  .callback(async ({ db, body, core: { storage }, response }) => {
+    const [entry] = await db
+      .select()
+      .from(schematicEntries)
+      .where(eq(schematicEntries.share_token, body.token))
+      .limit(1)
+
+    if (!entry) {
+      return response.notFound()
+    }
+
+    if (
+      !entry.share_password_hash ||
+      !verifySharePassword(body.password, entry.share_password_hash)
+    ) {
+      return response.unauthorized()
+    }
+
+    let materialIds = materialIdsCache.get(entry.file)
+
+    if (!materialIds) {
+      const file = await storage.get(entry.file)
+
+      if (!file) {
+        return response.badRequest('Stored schematic file not found')
+      }
+
+      try {
+        const raw = await streamToBuffer(file.stream)
+        const buffer = raw.buffer.slice(
+          raw.byteOffset,
+          raw.byteOffset + raw.byteLength
+        ) as ArrayBuffer
+
+        materialIds = new Set(
+          summarizeMaterials(await parseSchematic(buffer)).map(
+            material => material.id
+          )
+        )
+      } catch (error) {
+        console.error('Failed to load shared materials:', error)
+
+        return response.badRequest('Could not read the schematic file')
+      }
+
+      materialIdsCache.set(entry.file, materialIds)
+    }
+
+    if (!materialIds.has(body.material)) {
+      return response.badRequest('Material not found in schematic')
+    }
+
+    const checked = new Set(toCheckedMaterials(entry.checked_materials))
+
+    if (body.checked) {
+      checked.add(body.material)
+    } else {
+      checked.delete(body.material)
+    }
+
+    const [updated] = await db
+      .update(schematicEntries)
+      .set({ checked_materials: [...checked].sort() })
+      .where(eq(schematicEntries.id, entry.id))
+      .returning()
+
+    if (!updated) {
+      return response.badRequest('Failed to update the checklist')
+    }
+
+    return response.ok({
+      checkedMaterials: toCheckedMaterials(updated.checked_materials)
+    })
   })
 
 export const remove = forge

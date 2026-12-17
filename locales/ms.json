@@ -9,7 +9,8 @@
     "edit": "Sunting",
     "materials": "Bahan",
     "view": "Lihat",
-    "downloadRender": "Muat Turun Render"
+    "downloadRender": "Muat Turun Render",
+    "share": "Kongsi"
   },
   "inputs": {
     "name": "Nama",
@@ -20,7 +21,8 @@
     "upload": "Muat Naik Skematik",
     "modify": "Ubah Skematik",
     "materials": "Bahan Skematik",
-    "viewer": "Pelihat Skematik"
+    "viewer": "Pelihat Skematik",
+    "share": "Kongsi Senarai Bahan"
   },
   "items": {
     "schematic": "skematik"
@@ -79,5 +81,34 @@
     "zoomIn": "Zum masuk",
     "zoomOut": "Zum keluar",
     "webglError": "Paparan 3D tidak disokong dalam pelayar ini."
+  },
+  "share": {
+    "created": "Pautan kongsi dicipta",
+    "revoked": "Pautan kongsi dibatalkan",
+    "failed": "Gagal mengemas kini pautan kongsi",
+    "description": "Tetapkan kata laluan, kemudian cipta pautan. Sesiapa yang mempunyai pautan perlu memasukkan kata laluan untuk melihat atau mengemas kini senarai semak.",
+    "password": "Kata laluan",
+    "passwordPlaceholder": "Tetapkan kata laluan",
+    "activeDescription": "Kongsi pautan ini dengan orang lain. Mereka memerlukan kata laluan untuk membukanya.",
+    "linkLabel": "Pautan kongsi",
+    "passwordNote": "Batalkan pautan untuk membuang akses, atau cipta pautan baharu untuk menukar kata laluan.",
+    "copy": "Salin pautan",
+    "copied": "Pautan disalin",
+    "create": "Cipta pautan kongsi",
+    "revoke": "Batalkan pautan"
+  },
+  "publicShare": {
+    "title": "Senarai Bahan Dikongsi",
+    "passwordDescription": "Masukkan kata laluan untuk melihat dan mengemas kini senarai semak ini.",
+    "password": "Kata laluan",
+    "passwordPlaceholder": "Masukkan kata laluan",
+    "unlock": "Buka kunci",
+    "wrongPassword": "Kata laluan salah",
+    "failed": "Gagal memuatkan senarai dikongsi",
+    "toggleFailed": "Gagal mengemas kini senarai semak. Sila cuba lagi.",
+    "unavailable": {
+      "title": "Pautan tidak tersedia",
+      "description": "Pautan kongsi ini tidak sah atau telah dibatalkan."
+    }
   }
 }

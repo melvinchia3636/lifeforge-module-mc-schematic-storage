@@ -9,7 +9,8 @@
     "edit": "編輯",
     "materials": "材料",
     "view": "查看",
-    "downloadRender": "下載渲染圖"
+    "downloadRender": "下載渲染圖",
+    "share": "分享"
   },
   "inputs": {
     "name": "名稱",
@@ -20,7 +21,8 @@
     "upload": "上傳藍圖",
     "modify": "修改藍圖",
     "materials": "藍圖材料",
-    "viewer": "藍圖檢視器"
+    "viewer": "藍圖檢視器",
+    "share": "分享材料清單"
   },
   "items": {
     "schematic": "藍圖"
@@ -79,5 +81,34 @@
     "zoomIn": "放大",
     "zoomOut": "縮小",
     "webglError": "此瀏覽器不支援 3D 檢視。"
+  },
+  "share": {
+    "created": "分享連結已建立",
+    "revoked": "分享連結已撤銷",
+    "failed": "更新分享連結失敗",
+    "description": "設定密碼後建立連結。任何取得連結的人都必須輸入密碼才能檢視或更新清單。",
+    "password": "密碼",
+    "passwordPlaceholder": "設定密碼",
+    "activeDescription": "與他人分享此連結，他們需要輸入密碼才能開啟。",
+    "linkLabel": "分享連結",
+    "passwordNote": "撤銷連結即可移除存取權限，或建立新連結來變更密碼。",
+    "copy": "複製連結",
+    "copied": "連結已複製",
+    "create": "建立分享連結",
+    "revoke": "撤銷連結"
+  },
+  "publicShare": {
+    "title": "共享材料清單",
+    "passwordDescription": "輸入密碼以檢視並更新此清單。",
+    "password": "密碼",
+    "passwordPlaceholder": "輸入密碼",
+    "unlock": "解鎖",
+    "wrongPassword": "密碼錯誤",
+    "failed": "載入共享清單失敗",
+    "toggleFailed": "更新清單失敗，請再試一次。",
+    "unavailable": {
+      "title": "連結無法使用",
+      "description": "此分享連結無效或已被撤銷。"
+    }
   }
 }

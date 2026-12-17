@@ -7,7 +7,8 @@ import type { Contract } from './contract'
 const { forgeAPI, ...manifest } = createForgeModule<Contract>({
   routes: {
     '/': lazy(() => import('@'))
-  }
+  },
+  share: lazy(() => import('@/share'))
 })
 
 export default manifest
