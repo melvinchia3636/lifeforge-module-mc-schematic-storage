@@ -69,7 +69,9 @@
     "material": "材料",
     "count": "數量",
     "gathered": "已收集",
-    "progress": "已收集 {{checked}} / {{total}}"
+    "progress": "已收集 {{checked}} / {{total}}",
+    "rawMaterials": "原材料",
+    "toggleRawMaterials": "顯示或隱藏原材料"
   },
   "viewer": {
     "hint": "拖動旋轉 · 滾輪或雙指縮放",

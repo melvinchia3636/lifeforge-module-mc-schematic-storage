@@ -106,7 +106,7 @@ function resolveMaterial(
 ): { id: string; amount: number } | null {
   const base = stripProps(stripNamespace(name))
 
-  if (!base || isAir(base)) {
+  if (!base || base === 'nether_portal' || isAir(base)) {
     return null
   }
 

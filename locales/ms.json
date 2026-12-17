@@ -69,7 +69,9 @@
     "material": "Bahan",
     "count": "Kuantiti",
     "gathered": "Dikumpul",
-    "progress": "{{checked}} / {{total}} dikumpul"
+    "progress": "{{checked}} / {{total}} dikumpul",
+    "rawMaterials": "Bahan mentah",
+    "toggleRawMaterials": "Tunjuk atau sembunyi bahan mentah"
   },
   "viewer": {
     "hint": "Seret untuk putar · Tatal atau cubit untuk zum",

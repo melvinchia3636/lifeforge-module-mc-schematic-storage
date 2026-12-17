@@ -69,7 +69,9 @@
     "material": "Material",
     "count": "Count",
     "gathered": "Gathered",
-    "progress": "{{checked}} / {{total}} gathered"
+    "progress": "{{checked}} / {{total}} gathered",
+    "rawMaterials": "Raw materials",
+    "toggleRawMaterials": "Show or hide raw materials"
   },
   "viewer": {
     "hint": "Drag to rotate · Scroll or pinch to zoom",

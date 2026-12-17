@@ -17,7 +17,8 @@
     "build": "pnpm run build:client && pnpm run build:server",
     "build:client": "cd client && vite build",
     "build:server": "cd server && vite build",
-    "assets": "tsx tools/build-mc-assets.ts"
+    "assets": "tsx tools/build-mc-assets.ts",
+    "recipes": "tsx tools/build-mc-recipes.ts"
   },
   "dependencies": {
     "block-model-renderer": "2.20.0",
