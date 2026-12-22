@@ -46,7 +46,7 @@ export function MaterialIcon({ id }: { id: string }) {
       {url ? (
         <Image
           alt=""
-          fallback={null}
+          fallbackIcon={null}
           fit="contain"
           height="100%"
           src={url}
