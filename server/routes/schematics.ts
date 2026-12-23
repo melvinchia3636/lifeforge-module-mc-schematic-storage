@@ -449,7 +449,6 @@ export const accessShared = forge
   .mutation({
     description: 'Unlock a shared schematic checklist with its password',
     noAuth: true,
-    encrypted: false,
     input: {
       body: z.object({
         token: z.string().min(1),
@@ -524,7 +523,6 @@ export const syncShared = forge
   .mutation({
     description: 'Fetch the current checklist state of a shared schematic',
     noAuth: true,
-    encrypted: false,
     input: {
       body: z.object({
         token: z.string().min(1),
@@ -566,7 +564,6 @@ export const toggleSharedMaterial = forge
   .mutation({
     description: 'Toggle a material in a shared schematic checklist',
     noAuth: true,
-    encrypted: false,
     input: {
       body: z.object({
         token: z.string().min(1),
