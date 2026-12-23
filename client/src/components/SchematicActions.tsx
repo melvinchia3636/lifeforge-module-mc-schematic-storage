@@ -77,16 +77,12 @@ export function SchematicActions({ entry }: { entry: SchematicEntry }) {
       />
       <ContextMenuItem
         icon="tabler:photo-down"
-        label={t('buttons.downloadRender')}
+        label="downloadRender"
         loading={downloadingRender}
         shouldCloseMenuOnClick={false}
         onClick={handleDownloadRender}
       />
-      <ContextMenuItem
-        icon="tabler:pencil"
-        label="Edit"
-        onClick={handleEdit}
-      />
+      <ContextMenuItem icon="tabler:pencil" label="Edit" onClick={handleEdit} />
       <ContextMenuItem
         dangerous
         icon="tabler:trash"
