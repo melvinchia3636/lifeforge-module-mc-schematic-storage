@@ -9,6 +9,7 @@
   "type": "module",
   "author": "melvinchia3636 <melvinchia623600@gmail.com>",
   "description": "Keep your schematics organised, preview every build, and plan the materials you need.",
+  "license": "MIT",
   "scripts": {
     "typecheck": "pnpm run typecheck:client && pnpm run typecheck:server && pnpm run typecheck:lib",
     "typecheck:client": "cd client && tsc",
