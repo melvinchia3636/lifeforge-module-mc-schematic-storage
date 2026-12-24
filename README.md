@@ -3,9 +3,7 @@
   <h1>MC Schematic Storage</h1>
   <p><strong>Keep your schematics organised, preview every build, and plan the materials you need.</strong></p>
   <p>
-    <img alt="LifeForge module" src="https://img.shields.io/badge/LIFEFORGE-MODULE-A9D066?style=for-the-badge&labelColor=181818" />
     <img alt="Category: Games" src="https://img.shields.io/badge/CATEGORY-GAMES-A9D066?style=for-the-badge&labelColor=181818" />
-    <img alt="Supports 3 schematic formats" src="https://img.shields.io/badge/FORMATS-3%20SUPPORTED-A9D066?style=for-the-badge&labelColor=181818" />
     <img alt="4 languages supported" src="https://img.shields.io/badge/I18N-4%20LANGUAGES-A9D066?style=for-the-badge&labelColor=181818" />
   </p>
   <p>
