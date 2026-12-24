@@ -81,7 +81,7 @@ Fully translated into:
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/viewer.png" alt="3D schematic viewer showing Multicolored Waterfall by Daryl with rotation and zoom HUD" width="100%" />
+  <img src="screenshots/viewer.png" alt="3D schematic viewer showing Coco Farm with rotation and zoom HUD" width="100%" />
   <br />
   <sub><strong>3D viewer</strong> — drag to rotate and zoom into every build</sub>
 </p>
